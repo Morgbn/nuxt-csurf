@@ -1,5 +1,5 @@
 import { randomEncryptSecret } from 'uncsrf'
-import { defineNuxtModule, createResolver, addServerHandler, addServerPlugin, addImports, addPlugin, getNitroVersion } from '@nuxt/kit'
+import { defineNuxtModule, createResolver, addServerHandler, addRendererPlugin, addImports, addPlugin, getNitroVersion } from '@nuxt/kit'
 import { defuReplaceArray } from './runtime/utils'
 import type { ModuleOptions } from './types'
 
@@ -44,13 +44,32 @@ export default defineNuxtModule<ModuleOptions>({
 
     if (options.enabled !== false) {
       addServerHandler({
-        handler: resolve('runtime/server/middleware/csrf'),
+        handler: {
+          nuxt: resolve('runtime/server/middleware/csrf'),
+          nitro2: resolve('runtime/server/middleware/csrf.legacy')
+        },
         middleware: true,
         // Nitro v3 requires a route, while Nitro v2 mounts middleware on its route as a literal path prefix
         route: getNitroVersion() === 2 ? undefined : '/**'
       })
-      addServerPlugin(resolve('runtime/server/plugin/csrf'))
+      addRendererPlugin({
+        nuxt: resolve('runtime/server/renderer'),
+        nitro2: resolve('runtime/server/plugin/csrf.legacy')
+      })
     }
+
+    // h3 v2 (Nitro v3) treats a `false` route rule value as "reset this rule" and drops it
+    // (h3/dist/normalize.mjs, mergeRouteRule), so `csurf: false` never reaches `getRouteRules`.
+    // Rewrite it to the equivalent `{ enabled: false }`, which both Nitro majors keep.
+    nuxt.hook('modules:done', () => {
+      for (const routeRules of [nuxt.options.routeRules, nuxt.options.nitro.routeRules]) {
+        for (const rule of Object.values(routeRules || {})) {
+          if (rule && (rule as { csurf?: unknown }).csurf === false) {
+            (rule as { csurf?: unknown }).csurf = { enabled: false }
+          }
+        }
+      }
+    })
 
     // Transpile runtime
     nuxt.options.build.transpile.push(resolve('runtime'))
@@ -71,6 +90,12 @@ declare module '@nuxt/schema' {
   }
   interface PublicRuntimeConfig {
     csurf: Pick<ModuleOptions, 'headerName'>
+  }
+}
+
+declare module 'nuxt/schema' {
+  interface RouteRuleConfigExtensions {
+    csurf?: Partial<ModuleOptions> | false
   }
 }
 

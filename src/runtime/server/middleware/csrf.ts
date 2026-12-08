@@ -1,17 +1,22 @@
 import * as csrf from 'uncsrf'
-import { useSecretKey, useMergedRuntimeRouteRulesConfig } from '../helpers'
-import { defineEventHandler, getCookie, getHeader, createError } from '#imports'
+import { createError, defineEventHandler, getCookie, getRequestHeader, useRuntimeConfig } from 'nuxt/server'
+import { createCsrfToken, useSecretKey, useMergedRuntimeRouteRulesConfig } from '../helpers'
 
 export default defineEventHandler(async (event) => {
+  // the middleware runs on every route, so the token is available to any later handler
+  if (useRuntimeConfig().csurf.addCsrfTokenToEventCtx) {
+    event.context.csrfToken = await createCsrfToken(event)
+  }
+
   const csrfConfig = useMergedRuntimeRouteRulesConfig(event)
   if (csrfConfig.disabled) return // csrf protection disabled for this route
 
-  const method = event.method ?? ''
+  const method = event.req.method ?? ''
   const methodsToProtect = csrfConfig.methodsToProtect ?? []
   if (!methodsToProtect.includes(method)) return
 
   const secret = getCookie(event, csrfConfig.cookieKey) ?? ''
-  const token = getHeader(event, csrfConfig.headerName) ?? ''
+  const token = getRequestHeader(event, csrfConfig.headerName) ?? ''
   // verify the incoming csrf token
   const isValidToken = await csrf.verify(secret, token, await useSecretKey(csrfConfig), csrfConfig.encryptAlgorithm)
   if (!isValidToken) {
