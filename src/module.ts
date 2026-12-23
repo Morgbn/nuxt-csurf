@@ -53,8 +53,8 @@ export default defineNuxtModule<ModuleOptions>({
           nitro2: resolve('runtime/server/middleware/csrf.legacy')
         },
         middleware: true,
-        // Nitro v3 requires a route, while Nitro v2 mounts middleware on its route as a literal path prefix
-        route: getNitroVersion() === 2 ? undefined : '/**'
+        // Nitro v3 requires a route, while Nitro v2 (or an undetected version, which kit treats as v2) mounts middleware on its route as a literal path prefix
+        route: getNitroVersion() === 3 ? '/**' : undefined
       })
       // The plugin must use the same server API as the middleware, or they may read a different config (and so a different key). `addRendererPlugin` prefers `nuxt` even where the middleware runs as `nitro2`.
       if (resolveServerVariant({ nuxt: false, nitro2: true })) {
