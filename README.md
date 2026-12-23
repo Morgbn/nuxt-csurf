@@ -61,6 +61,7 @@ export default defineNuxtConfig({
   }
 })
 ```
+`encryptSecret` and `encryptAlgorithm` can only be set globally, as a token created on a page is verified on other routes.
 
 ### useCsrfFetch
 This composable provides a convenient wrapper around `useFetch`. It automatically adds the CSRF token in headers.

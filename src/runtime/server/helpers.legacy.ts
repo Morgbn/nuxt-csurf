@@ -18,5 +18,7 @@ export function useMergedRuntimeRouteRulesConfig(event: H3Event) {
   assert(mergedConfig.cookieKey, 'cookieKey is required')
   assert(mergedConfig.headerName, 'headerName is required')
   const disabled = routeConfig === false || mergedConfig.enabled === false
-  return { ...mergedConfig, disabled, cookieKey: mergedConfig.cookieKey, headerName: mergedConfig.headerName }
+  // a token created on a page is verified on another route, so its key and algorithm are always the ones of the server
+  const { encryptSecret, encryptAlgorithm } = runtimeConfig
+  return { ...mergedConfig, encryptSecret, encryptAlgorithm, disabled, cookieKey: mergedConfig.cookieKey, headerName: mergedConfig.headerName }
 }

@@ -13,7 +13,9 @@ export function useMergedRuntimeRouteRulesConfig(event: RequestEvent) {
   if (!mergedConfig.headerName) throw new Error('[nuxt-csurf] headerName is required')
   // `disabled` is how the module passes `csurf: false` on Nitro v3
   const disabled = routeConfig === false || (routeConfig as ModuleRouteRule | undefined)?.disabled === true || mergedConfig.enabled === false
-  return { ...mergedConfig, disabled, cookieKey: mergedConfig.cookieKey, headerName: mergedConfig.headerName }
+  // a token created on a page is verified on another route, so its key and algorithm are always the ones of the server
+  const { encryptSecret, encryptAlgorithm } = runtimeConfig
+  return { ...mergedConfig, encryptSecret, encryptAlgorithm, disabled, cookieKey: mergedConfig.cookieKey, headerName: mergedConfig.headerName }
 }
 
 type CsrfConfig = ReturnType<typeof useMergedRuntimeRouteRulesConfig>
