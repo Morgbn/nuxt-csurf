@@ -9,16 +9,16 @@ import { defuReplaceArray } from '../utils'
 import { useRuntimeConfig, getRouteRules } from '#imports'
 
 let secretKey: ReturnType<typeof importEncryptSecret> | undefined
-export const useSecretKey = (options: ModuleRuntimeConfig) =>
-  secretKey ??= resolveEncryptSecret(options).then(encryptSecret => importEncryptSecret(encryptSecret, options.encryptAlgorithm))
+export const useSecretKey = (event: H3Event, options: ModuleRuntimeConfig) =>
+  secretKey ??= resolveEncryptSecret(event, options).then(encryptSecret => importEncryptSecret(encryptSecret, options.encryptAlgorithm))
 
 const APP_SECRET_MIN_LENGTH = 32
 
 // a key derived from Nuxt's `appSecret` (Nuxt 4.6+) stays the same across builds and instances, unlike the generated one
-async function resolveEncryptSecret(options: ModuleRuntimeConfig) {
+async function resolveEncryptSecret(event: H3Event, options: ModuleRuntimeConfig) {
   if (options.encryptSecret) return options.encryptSecret
 
-  const { appSecret } = useRuntimeConfig() as { appSecret?: unknown }
+  const { appSecret } = useRuntimeConfig(event)
   if (typeof appSecret !== 'string' || appSecret.length < APP_SECRET_MIN_LENGTH) return options.generatedEncryptSecret
 
   // the HKDF parameters of Nuxt's `deriveSecret`, which is not importable on older Nuxt versions

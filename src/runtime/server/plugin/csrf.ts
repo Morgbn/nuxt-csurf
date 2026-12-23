@@ -36,5 +36,5 @@ async function getCsrfToken(event: H3Event) {
       setCookie(event, csrfConfig.cookieKey, secret, csrfConfig.cookie)
     }
   }
-  return await csrf.create(secret, await useSecretKey(csrfConfig), csrfConfig.encryptAlgorithm)
+  return await csrf.create(secret, await useSecretKey(event, csrfConfig), csrfConfig.encryptAlgorithm)
 }
