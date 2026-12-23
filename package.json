@@ -41,22 +41,22 @@
     "clean": "npx nuxt cleanup && npx nuxt cleanup --cwd=playground"
   },
   "dependencies": {
-    "@nuxt/kit": "^4.7.0",
-    "defu": "^6.1.4",
+    "@nuxt/kit": "^4.7.1",
+    "defu": "^6.1.7",
     "uncsrf": "^1.2.0"
   },
   "devDependencies": {
-    "@nuxt/devtools": "4.0.0-alpha.7",
-    "@nuxt/eslint-config": "^1.16.0",
-    "@nuxt/module-builder": "^1.0.2",
+    "@nuxt/devtools": "^4.4.0",
+    "@nuxt/eslint-config": "^1.17.0",
+    "@nuxt/module-builder": "^1.0.4",
     "@nuxt/nitro-v3-server": "^4.7.1",
-    "@nuxt/schema": "^4.7.0",
+    "@nuxt/schema": "^4.7.1",
     "@nuxt/test-utils": "^4.5.0",
-    "@types/node": "^26.1.0",
+    "@types/node": "^26.6.12",
     "c8": "^12.0.0",
-    "eslint": "^10.6.0",
+    "eslint": "^10.17.0",
     "nitro": "3.0.261221-rc",
-    "nuxt": "^4.7.0",
+    "nuxt": "^4.7.1",
     "playwright-core": "^1.66.1",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
