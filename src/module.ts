@@ -40,7 +40,7 @@ export default defineNuxtModule<ModuleOptions>({
     nuxt.options.runtimeConfig.csurf = defuReplaceArray(nuxt.options.runtimeConfig.csurf, {
       ...options,
       encryptSecret: options.encryptSecret || ''
-    })
+    }) as ModuleRuntimeConfig
     if (!nuxt.options.runtimeConfig.csurf.encryptSecret) {
       nuxt.options.runtimeConfig.csurf.generatedEncryptSecret ||= randomEncryptSecret()
     }

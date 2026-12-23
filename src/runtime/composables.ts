@@ -9,14 +9,14 @@ type UseLazyCsrfFetch = typeof useLazyFetch
  * @param url The URL to fetch
  * @param options extends $fetch options and useAsyncData options
  */
-export const useCsrfFetch: UseCsrfFetch = (url, options) => {
+export const useCsrfFetch: UseCsrfFetch = (url: any, options?: any) => {
   return useFetch(url, {
     ...options,
     $fetch: useNuxtApp().$csrfFetch
   })
 }
 
-export const useLazyCsrfFetch: UseLazyCsrfFetch = (url, options) => {
+export const useLazyCsrfFetch: UseLazyCsrfFetch = (url: any, options?: any) => {
   return useFetch(url, {
     ...options,
     lazy: true,
@@ -31,10 +31,10 @@ export const useLazyCsrfFetch: UseLazyCsrfFetch = (url, options) => {
  * - `csrf`: The CSRF token, either retrieved from the server or from the meta tag in the client.
  * - `headerName`: The name of the CSRF header, as configured in the public runtime configuration. Defaults to an empty string if not set.
  */
-export function useCsrf() {
+export function useCsrf(): { csrf: string | null | undefined, headerName: string } {
   const headerName = useRuntimeConfig().public.csurf.headerName ?? ''
   if (import.meta.server) {
-    return { csrf: useNuxtApp().ssrContext?.event?.context?.csrfToken, headerName }
+    return { csrf: useNuxtApp().ssrContext?.event?.context?.csrfToken as string | undefined, headerName }
   }
   const metaTag = window.document.querySelector('meta[name="csrf-token"]')
   return { csrf: metaTag?.getAttribute('content'), headerName }

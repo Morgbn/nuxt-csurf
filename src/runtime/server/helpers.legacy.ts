@@ -1,5 +1,6 @@
 import assert from 'node:assert'
 import type { H3Event } from 'h3'
+import type { EncryptAlgorithm } from 'uncsrf'
 import type { ModuleRuntimeConfig } from '../../types'
 import { defuReplaceArray } from '../utils'
 import { useSecretKey as useSharedSecretKey } from './secret'
@@ -20,5 +21,5 @@ export function useMergedRuntimeRouteRulesConfig(event: H3Event) {
   const disabled = routeConfig === false || mergedConfig.enabled === false
   // a token created on a page is verified on another route, so its key and algorithm are always the ones of the server
   const { encryptSecret, encryptAlgorithm } = runtimeConfig
-  return { ...mergedConfig, encryptSecret, encryptAlgorithm, disabled, cookieKey: mergedConfig.cookieKey, headerName: mergedConfig.headerName }
+  return { ...mergedConfig, encryptSecret, encryptAlgorithm: encryptAlgorithm as EncryptAlgorithm | undefined, disabled, cookieKey: mergedConfig.cookieKey, headerName: mergedConfig.headerName }
 }

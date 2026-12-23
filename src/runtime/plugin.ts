@@ -6,7 +6,7 @@ export default defineNuxtPlugin(() => {
     onRequest({ options }) {
       const { csrf, headerName } = useCsrf()
       options.headers = new Headers(options.headers || {})
-      options.headers.set(headerName, csrf)
+      if (csrf) options.headers.set(headerName, csrf)
     }
   })
   return {

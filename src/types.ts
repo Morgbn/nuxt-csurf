@@ -1,6 +1,5 @@
 // CookieSerializeOptions from cookie-es
 // can't do "import type { CookieSerializeOptions } from 'cookie-es'"
-import type { EncryptAlgorithm } from 'uncsrf'
 
 //  probably due to https://github.com/unjs/unbuild/issues/135
 interface CookieSerializeOptions {
@@ -20,7 +19,7 @@ export interface ModuleOptions {
   cookieKey?: string
   methodsToProtect?: Array<string> // the request methods we want CSRF protection for
   encryptSecret?: string // for non serverless runtime
-  encryptAlgorithm?: EncryptAlgorithm
+  encryptAlgorithm?: 'aes-256-cbc' | 'AES-CBC' | (string & {})
   addCsrfTokenToEventCtx?: boolean // to run useCsrfFetch on server
   enabled?: boolean // disabled module server middleware/plugin when `enabled` is set to `false` (you will still have access to `useCsrf`/`useCsrfFetch` client composables)
   headerName?: string

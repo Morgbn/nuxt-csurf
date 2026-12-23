@@ -1,4 +1,5 @@
 import { importEncryptSecret } from 'uncsrf'
+import type { EncryptAlgorithm } from 'uncsrf'
 import type { ModuleRuntimeConfig } from '../../types'
 
 // Shared by the portable and the Nitro v2 code, so it must not import `#imports`, `h3` or `nuxt/server`.
@@ -7,7 +8,7 @@ import type { ModuleRuntimeConfig } from '../../types'
 // Cache the resolved key and not its promise, as a request may not be able to await a promise created by another one (e.g. on Cloudflare Workers)
 let secretKey: Awaited<ReturnType<typeof importEncryptSecret>> | undefined
 export const useSecretKey = async (options: ModuleRuntimeConfig, appSecret: unknown) =>
-  secretKey ??= await importEncryptSecret(await resolveEncryptSecret(options, appSecret), options.encryptAlgorithm)
+  secretKey ??= await importEncryptSecret(await resolveEncryptSecret(options, appSecret), options.encryptAlgorithm as EncryptAlgorithm | undefined)
 
 const APP_SECRET_MIN_LENGTH = 32
 
