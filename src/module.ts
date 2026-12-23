@@ -103,7 +103,7 @@ function keepDisabledRouteRules(routeRules: object | undefined) {
   const rules: Array<{ csurf: ModuleRouteRule | false }> = []
   let hasDisabledRule = false
   for (const rule of Object.values(routeRules || {})) {
-    if (rule?.csurf === undefined) continue
+    if (rule?.csurf == null) continue
     rules.push(rule)
     // a rewritten rule counts even when a page overrides it, as its `disabled: true` is still there and has to be reset
     if (rule.csurf === false || rule.csurf.disabled !== undefined) hasDisabledRule = true
