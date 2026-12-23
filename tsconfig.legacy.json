@@ -1,0 +1,6 @@
+{
+  // the playground runs on Nitro v2, unlike the root
+  "extends": "./playground/.nuxt/tsconfig.server.json",
+  "include": ["playground/.nuxt/types/nitro-nuxt.d.ts", "playground/.nuxt/types/nitro.d.ts", "test/nitropack.d.ts", "src/module.ts", "src/runtime/server/**/*.legacy.ts"],
+  "exclude": []
+}

@@ -34,6 +34,7 @@
     "test": "vitest run",
     "test:coverage": "c8 vitest run",
     "test:watch": "vitest watch",
+    "test:types": "tsc --noEmit && tsc --noEmit -p src/runtime/server/tsconfig.json && tsc --noEmit -p tsconfig.legacy.json",
     "dev:build": "nuxi build playground",
     "prepack": "nuxt-module-build build",
     "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare && nuxi prepare playground",
