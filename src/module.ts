@@ -39,9 +39,11 @@ export default defineNuxtModule<ModuleOptions>({
     // while the generated one is used only when neither that nor Nuxt's `appSecret` is set
     nuxt.options.runtimeConfig.csurf = defuReplaceArray(nuxt.options.runtimeConfig.csurf, {
       ...options,
-      encryptSecret: options.encryptSecret || '',
-      generatedEncryptSecret: randomEncryptSecret()
+      encryptSecret: options.encryptSecret || ''
     })
+    if (!nuxt.options.runtimeConfig.csurf.encryptSecret) {
+      nuxt.options.runtimeConfig.csurf.generatedEncryptSecret ||= randomEncryptSecret()
+    }
     nuxt.options.runtimeConfig.public.csurf = { headerName: nuxt.options.runtimeConfig.csurf.headerName }
 
     if (options.enabled !== false) {
