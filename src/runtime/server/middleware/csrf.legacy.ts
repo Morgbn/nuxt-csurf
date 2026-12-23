@@ -12,8 +12,8 @@ export default defineEventHandler(async (event) => {
 
   const secret = getCookie(event, csrfConfig.cookieKey) ?? ''
   const token = getHeader(event, csrfConfig.headerName) ?? ''
-  // verify the incoming csrf token
-  const isValidToken = await csrf.verify(secret, token, await useSecretKey(event, csrfConfig), csrfConfig.encryptAlgorithm)
+  // verify the incoming csrf token, never against an empty secret as a token matching it can be forged without the key
+  const isValidToken = !!secret && await csrf.verify(secret, token, await useSecretKey(event, csrfConfig), csrfConfig.encryptAlgorithm)
   if (!isValidToken) {
     throw createError({
       statusCode: 403,

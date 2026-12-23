@@ -15,8 +15,8 @@ export default defineEventHandler(async (event) => {
 
   const secret = getCookie(event, csrfConfig.cookieKey) ?? ''
   const token = getRequestHeader(event, csrfConfig.headerName) ?? ''
-  // verify the incoming csrf token
-  if (!await verifyCsrfToken(secret, token, csrfConfig)) {
+  // verify the incoming csrf token, never against an empty secret as a token matching it can be forged without the key
+  if (!secret || !await verifyCsrfToken(secret, token, csrfConfig)) {
     throw createError({
       status: 403,
       statusText: 'CSRF Token Mismatch',
