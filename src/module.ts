@@ -71,6 +71,12 @@ export default defineNuxtModule<ModuleOptions>({
       nuxt.hook('modules:done', () => {
         nuxt.hook('nitro:config', nitroConfig => keepDisabledRouteRules(nitroConfig.routeRules))
       })
+      // The rules of `defineRouteRules` in pages are applied once Nitro is created, which then calls `build:reload` (missing from the Nitro v2 types)
+      nuxt.hook('nitro:init', (nitro) => {
+        const keepRules = () => keepDisabledRouteRules(nitro.options.routeRules)
+        keepRules()
+        nitro.hooks.hook('build:reload' as 'rollup:reload', keepRules)
+      })
     }
 
     // Transpile runtime
@@ -91,6 +97,7 @@ export default defineNuxtModule<ModuleOptions>({
  * Rewrite it to `{ disabled: true }`.
  * As h3 merges the rules of overlapping routes, the other `csurf` rules then need an explicit `disabled: false`,
  * or a protected route nested in a disabled one would lose its protection.
+ * It may run several times on the same rules.
  */
 function keepDisabledRouteRules(routeRules: object | undefined) {
   const rules: Array<{ csurf: ModuleRouteRule | false }> = []
@@ -98,13 +105,18 @@ function keepDisabledRouteRules(routeRules: object | undefined) {
   for (const rule of Object.values(routeRules || {})) {
     if (rule?.csurf === undefined) continue
     rules.push(rule)
-    if (rule.csurf === false) hasDisabledRule = true
+    if (isDisabledRule(rule.csurf)) hasDisabledRule = true
   }
   if (!hasDisabledRule) return
 
   for (const rule of rules) {
-    rule.csurf = rule.csurf === false ? { disabled: true } : { ...rule.csurf, disabled: false }
+    rule.csurf = isDisabledRule(rule.csurf) ? { disabled: true } : { ...rule.csurf, disabled: false }
   }
+}
+
+// `disabled: true` next to other options comes from a page's own `csurf` options merged over a rewritten `csurf: false`, and these options win
+function isDisabledRule(csurf: ModuleRouteRule | false) {
+  return csurf === false || (csurf.disabled === true && Object.keys(csurf).length === 1)
 }
 
 declare module '@nuxt/schema' {
