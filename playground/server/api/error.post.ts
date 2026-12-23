@@ -1,4 +1,4 @@
-import { defineEventHandler, createError } from 'h3'
+import { defineEventHandler, createError } from 'nuxt/server'
 
 let i = 0
 export default defineEventHandler(() => {

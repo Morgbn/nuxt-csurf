@@ -13,6 +13,7 @@ Create a middleware for CSRF token creation and validation.
 ✅ Supports both universal and client-side rendering (`ssr: true|false`) \
 ✅ Per-route configuration \
 ✅ TypeScript \
+✅ Supports Nuxt 3, 4 and 5 \
 ❌ Don't support static hosting and [nitro prerender](https://nitro.unjs.io/config#prerender) due to certain limitations [*](#limitations)
 
 ## Installation

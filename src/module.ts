@@ -1,5 +1,5 @@
 import { randomEncryptSecret } from 'uncsrf'
-import { defineNuxtModule, createResolver, addServerHandler, addRendererPlugin, addImports, addPlugin, getNitroVersion } from '@nuxt/kit'
+import { defineNuxtModule, createResolver, addServerHandler, addNitroPlugin, addRendererPlugin, addImports, addPlugin, getNitroVersion, resolveServerVariant } from '@nuxt/kit'
 import { defuReplaceArray } from './runtime/utils'
 import type { ModuleOptions, ModuleRuntimeConfig } from './types'
 
@@ -56,24 +56,17 @@ export default defineNuxtModule<ModuleOptions>({
         // Nitro v3 requires a route, while Nitro v2 mounts middleware on its route as a literal path prefix
         route: getNitroVersion() === 2 ? undefined : '/**'
       })
-      addRendererPlugin({
-        nuxt: resolve('runtime/server/renderer'),
-        nitro2: resolve('runtime/server/plugin/csrf.legacy')
-      })
+      // The plugin must use the same server API as the middleware, or they may read a different config (and so a different key). `addRendererPlugin` prefers `nuxt` even where the middleware runs as `nitro2`.
+      if (resolveServerVariant({ nuxt: false, nitro2: true })) {
+        addNitroPlugin({ nitro2: resolve('runtime/server/plugin/csrf.legacy') })
+      } else {
+        addRendererPlugin(resolve('runtime/server/renderer'))
+      }
     }
 
-    // h3 v2 (Nitro v3) treats a `false` route rule value as "reset this rule" and drops it
-    // (h3/dist/normalize.mjs, mergeRouteRule), so `csurf: false` never reaches `getRouteRules`.
-    // Rewrite it to the equivalent `{ enabled: false }`, which both Nitro majors keep.
-    nuxt.hook('modules:done', () => {
-      for (const routeRules of [nuxt.options.routeRules, nuxt.options.nitro.routeRules]) {
-        for (const rule of Object.values(routeRules || {})) {
-          if (rule && (rule as { csurf?: unknown }).csurf === false) {
-            (rule as { csurf?: unknown }).csurf = { enabled: false }
-          }
-        }
-      }
-    })
+    if (getNitroVersion() === 3) {
+      nuxt.hook('modules:done', () => keepDisabledRouteRules([nuxt.options.routeRules, nuxt.options.nitro.routeRules]))
+    }
 
     // Transpile runtime
     nuxt.options.build.transpile.push(resolve('runtime'))
@@ -87,6 +80,29 @@ export default defineNuxtModule<ModuleOptions>({
     addPlugin(resolve('runtime/plugin'))
   }
 })
+
+/**
+ * h3 v2 (Nitro v3) drops a route rule set to `false`, so `csurf: false` never reaches `getRouteRules`.
+ * Rewrite it to `{ enabled: false }`.
+ * As h3 merges the rules of overlapping routes, the other `csurf` rules then need an explicit `enabled: true`,
+ * or a protected route nested in a disabled one would lose its protection.
+ */
+function keepDisabledRouteRules(routeRulesList: unknown[]) {
+  const rules: Array<{ csurf: Partial<ModuleOptions> | false }> = []
+  let hasDisabledRule = false
+  for (const routeRules of routeRulesList) {
+    for (const rule of Object.values(routeRules || {})) {
+      if (rule?.csurf === undefined) continue
+      rules.push(rule)
+      if (rule.csurf === false) hasDisabledRule = true
+    }
+  }
+  if (!hasDisabledRule) return
+
+  for (const rule of rules) {
+    rule.csurf = rule.csurf === false ? { enabled: false } : { enabled: true, ...rule.csurf }
+  }
+}
 
 declare module '@nuxt/schema' {
   interface RuntimeConfig {

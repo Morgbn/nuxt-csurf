@@ -57,12 +57,12 @@ import { useCsrfFetch, useLazyCsrfFetch, useNuxtApp, useRuntimeConfig } from '#i
 const { $csrfFetch } = useNuxtApp()
 const headerName = useRuntimeConfig().public.csurf.headerName
 
-const { data: preFetchedData } = useCsrfFetch('/api/data', { params: { d: 'specific' } })
+const { data: preFetchedData } = useCsrfFetch('/api/data', { query: { d: 'specific' } })
 // Need "addCsrfTokenToEventCtx" to be true in csurf config (in nuxt.config.js)
 // const { data: preFetchedData } = useCsrfFetch('/api/data', { method: 'post', body: { d: 'specific' } })
 
 const { data: lazyData, execute: runLazyFetch } = useLazyCsrfFetch('/api/data', {
-  params: { d: 'on-demand' },
+  query: { d: 'on-demand' },
   immediate: false
 })
 
