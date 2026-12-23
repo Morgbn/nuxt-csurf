@@ -1,0 +1,8 @@
+{
+  "all": true,
+  "src": ["."],
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/types.ts"],
+  "exclude-after-remap": true,
+  "reporter": ["text", "html"]
+}

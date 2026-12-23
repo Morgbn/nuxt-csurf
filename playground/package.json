@@ -2,6 +2,7 @@
   "private": true,
   "name": "nuxt-csurf-playground",
   "dependencies": {
+    "nitropack": "*",
     "nuxt-csurf": "workspace:*"
   },
   "scripts": {

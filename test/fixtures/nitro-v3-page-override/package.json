@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "name": "nuxt-csurf-fixture-nitro-v3-page-override",
+  "type": "module",
+  "dependencies": {
+    "nitro": "*"
+  }
+}

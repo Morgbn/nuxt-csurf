@@ -33,6 +33,8 @@ jobs:
       - &prepare
         run: pnpm dev:prepare
       - run: pnpm lint
+      - run: pnpm exec playwright-core install chromium --only-shell --with-deps
+      - run: pnpm test
       - run: pnpm build
 
   release:

@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "name": "nuxt-csurf-fixture-nitro-v2",
+  "type": "module",
+  "dependencies": {
+    "nitropack": "*"
+  }
+}
