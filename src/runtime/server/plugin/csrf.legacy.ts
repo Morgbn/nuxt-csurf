@@ -1,7 +1,7 @@
 import * as csrf from 'uncsrf'
 import type { H3Event } from 'h3'
 import type { NitroApp } from 'nitropack'
-import { useSecretKey, useMergedRuntimeRouteRulesConfig } from '../helpers'
+import { useSecretKey, useMergedRuntimeRouteRulesConfig } from '../helpers.legacy'
 import { getCookie, setCookie, useRuntimeConfig } from '#imports'
 
 type NitroAppPlugin = (nitro: NitroApp) => void
