@@ -4,9 +4,10 @@ import type { ModuleRuntimeConfig } from '../../types'
 // Shared by the portable and the Nitro v2 code, so it must not import `#imports`, `h3` or `nuxt/server`.
 // Nuxt reads the imports of these files to decide which server API they need.
 
-let secretKey: ReturnType<typeof importEncryptSecret> | undefined
-export const useSecretKey = (options: ModuleRuntimeConfig, appSecret: unknown) =>
-  secretKey ??= resolveEncryptSecret(options, appSecret).then(encryptSecret => importEncryptSecret(encryptSecret, options.encryptAlgorithm))
+// Cache the resolved key and not its promise, as a request may not be able to await a promise created by another one (e.g. on Cloudflare Workers)
+let secretKey: Awaited<ReturnType<typeof importEncryptSecret>> | undefined
+export const useSecretKey = async (options: ModuleRuntimeConfig, appSecret: unknown) =>
+  secretKey ??= await importEncryptSecret(await resolveEncryptSecret(options, appSecret), options.encryptAlgorithm)
 
 const APP_SECRET_MIN_LENGTH = 32
 
