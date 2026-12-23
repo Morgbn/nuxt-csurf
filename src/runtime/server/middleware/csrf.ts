@@ -2,8 +2,8 @@ import { createError, defineEventHandler, getCookie, getRequestHeader, useRuntim
 import { createCsrfToken, useMergedRuntimeRouteRulesConfig, verifyCsrfToken } from '../helpers'
 
 export default defineEventHandler(async (event) => {
-  // the middleware runs on every route, so the token is available to any later handler
-  if (useRuntimeConfig().csurf.addCsrfTokenToEventCtx) {
+  // already set by the `request` hook on Nitro v3, this covers the servers without one
+  if (useRuntimeConfig().csurf.addCsrfTokenToEventCtx && !event.context.csrfToken) {
     event.context.csrfToken = await createCsrfToken(event)
   }
 

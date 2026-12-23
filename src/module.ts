@@ -61,6 +61,7 @@ export default defineNuxtModule<ModuleOptions>({
         addNitroPlugin({ nitro2: resolve('runtime/server/plugin/csrf.legacy') })
       } else {
         addRendererPlugin(resolve('runtime/server/renderer'))
+        if (getNitroVersion() === 3) addNitroPlugin({ nitro3: resolve('runtime/server/plugin/csrf') })
       }
     }
 
