@@ -65,7 +65,10 @@ export default defineNuxtModule<ModuleOptions>({
     }
 
     if (getNitroVersion() === 3) {
-      nuxt.hook('modules:done', () => keepDisabledRouteRules([nuxt.options.routeRules, nuxt.options.nitro.routeRules]))
+      // Registered once all modules are set up, so it also sees the rules they add in their own `nitro:config` hooks
+      nuxt.hook('modules:done', () => {
+        nuxt.hook('nitro:config', nitroConfig => keepDisabledRouteRules(nitroConfig.routeRules))
+      })
     }
 
     // Transpile runtime
@@ -87,15 +90,13 @@ export default defineNuxtModule<ModuleOptions>({
  * As h3 merges the rules of overlapping routes, the other `csurf` rules then need an explicit `enabled: true`,
  * or a protected route nested in a disabled one would lose its protection.
  */
-function keepDisabledRouteRules(routeRulesList: unknown[]) {
+function keepDisabledRouteRules(routeRules: object | undefined) {
   const rules: Array<{ csurf: Partial<ModuleOptions> | false }> = []
   let hasDisabledRule = false
-  for (const routeRules of routeRulesList) {
-    for (const rule of Object.values(routeRules || {})) {
-      if (rule?.csurf === undefined) continue
-      rules.push(rule)
-      if (rule.csurf === false) hasDisabledRule = true
-    }
+  for (const rule of Object.values(routeRules || {})) {
+    if (rule?.csurf === undefined) continue
+    rules.push(rule)
+    if (rule.csurf === false) hasDisabledRule = true
   }
   if (!hasDisabledRule) return
 
