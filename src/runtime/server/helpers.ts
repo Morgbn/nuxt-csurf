@@ -19,7 +19,12 @@ async function resolveEncryptSecret(event: H3Event, options: ModuleRuntimeConfig
   if (options.encryptSecret) return options.encryptSecret
 
   const { appSecret } = useRuntimeConfig(event)
-  if (typeof appSecret !== 'string' || appSecret.length < APP_SECRET_MIN_LENGTH) return options.generatedEncryptSecret
+  if (typeof appSecret !== 'string' || appSecret.length < APP_SECRET_MIN_LENGTH) {
+    if (appSecret) {
+      console.warn(`[nuxt-csurf] \`appSecret\` is ignored: it must be a string of at least ${APP_SECRET_MIN_LENGTH} characters. Using the key generated at build time instead.`)
+    }
+    return options.generatedEncryptSecret
+  }
 
   // the HKDF parameters of Nuxt's `deriveSecret`, which is not importable on older Nuxt versions
   const encoder = new TextEncoder()
