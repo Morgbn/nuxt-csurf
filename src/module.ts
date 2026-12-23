@@ -1,7 +1,7 @@
 import { randomEncryptSecret } from 'uncsrf'
 import { defineNuxtModule, createResolver, addServerHandler, addNitroPlugin, addRendererPlugin, addImports, addPlugin, getNitroVersion, resolveServerVariant } from '@nuxt/kit'
 import { defuReplaceArray } from './runtime/utils'
-import type { ModuleOptions, ModuleRuntimeConfig } from './types'
+import type { ModuleOptions, ModuleRouteRule, ModuleRuntimeConfig } from './types'
 
 export * from './types'
 
@@ -87,12 +87,12 @@ export default defineNuxtModule<ModuleOptions>({
 
 /**
  * h3 v2 (Nitro v3) drops a route rule set to `false`, so `csurf: false` never reaches `getRouteRules`.
- * Rewrite it to `{ enabled: false }`.
- * As h3 merges the rules of overlapping routes, the other `csurf` rules then need an explicit `enabled: true`,
+ * Rewrite it to `{ disabled: true }`.
+ * As h3 merges the rules of overlapping routes, the other `csurf` rules then need an explicit `disabled: false`,
  * or a protected route nested in a disabled one would lose its protection.
  */
 function keepDisabledRouteRules(routeRules: object | undefined) {
-  const rules: Array<{ csurf: Partial<ModuleOptions> | false }> = []
+  const rules: Array<{ csurf: ModuleRouteRule | false }> = []
   let hasDisabledRule = false
   for (const rule of Object.values(routeRules || {})) {
     if (rule?.csurf === undefined) continue
@@ -102,7 +102,7 @@ function keepDisabledRouteRules(routeRules: object | undefined) {
   if (!hasDisabledRule) return
 
   for (const rule of rules) {
-    rule.csurf = rule.csurf === false ? { enabled: false } : { enabled: true, ...rule.csurf }
+    rule.csurf = rule.csurf === false ? { disabled: true } : { ...rule.csurf, disabled: false }
   }
 }
 

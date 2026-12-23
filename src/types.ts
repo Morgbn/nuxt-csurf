@@ -29,3 +29,8 @@ export interface ModuleOptions {
 export interface ModuleRuntimeConfig extends ModuleOptions {
   generatedEncryptSecret?: string // build-time fallback, used when neither `encryptSecret` nor Nuxt's `appSecret` is set
 }
+
+// a `csurf` route rule as rewritten by the module on Nitro v3
+export interface ModuleRouteRule extends Partial<ModuleOptions> {
+  disabled?: boolean // `true` for `csurf: false`, kept apart from `enabled` so that a rule never overrides the runtime config
+}

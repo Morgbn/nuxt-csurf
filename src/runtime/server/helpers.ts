@@ -1,6 +1,7 @@
 import * as csrf from 'uncsrf'
 import { getCookie, getRouteRules, setCookie, useRuntimeConfig } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
+import type { ModuleRouteRule } from '../../types'
 import { defuReplaceArray } from '../utils'
 import { useSecretKey } from './secret'
 
@@ -10,7 +11,8 @@ export function useMergedRuntimeRouteRulesConfig(event: RequestEvent) {
   const mergedConfig = typeof routeConfig === 'object' && routeConfig ? defuReplaceArray(routeConfig, runtimeConfig) : runtimeConfig
   if (!mergedConfig.cookieKey) throw new Error('[nuxt-csurf] cookieKey is required')
   if (!mergedConfig.headerName) throw new Error('[nuxt-csurf] headerName is required')
-  const disabled = routeConfig === false || mergedConfig.enabled === false
+  // `disabled` is how the module passes `csurf: false` on Nitro v3
+  const disabled = routeConfig === false || (routeConfig as ModuleRouteRule | undefined)?.disabled === true || mergedConfig.enabled === false
   return { ...mergedConfig, disabled, cookieKey: mergedConfig.cookieKey, headerName: mergedConfig.headerName }
 }
 
