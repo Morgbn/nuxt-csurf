@@ -25,3 +25,7 @@ export interface ModuleOptions {
   enabled?: boolean // disabled module server middleware/plugin when `enabled` is set to `false` (you will still have access to `useCsrf`/`useCsrfFetch` client composables)
   headerName?: string
 }
+
+export interface ModuleRuntimeConfig extends ModuleOptions {
+  generatedEncryptSecret?: string // build-time fallback, used when neither `encryptSecret` nor Nuxt's `appSecret` is set
+}

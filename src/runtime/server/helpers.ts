@@ -1,7 +1,7 @@
 import assert from 'node:assert'
 import { importEncryptSecret } from 'uncsrf'
 import type { H3Event } from 'h3'
-import type { ModuleOptions } from '../../types'
+import type { ModuleRuntimeConfig } from '../../types'
 import { defuReplaceArray } from '../utils'
 // Import h3 utilities from `#imports` (Nitro auto-imports) rather than `h3`,
 // so they resolve to the same h3 instance Nitro uses to build the event.
@@ -9,13 +9,13 @@ import { defuReplaceArray } from '../utils'
 import { useRuntimeConfig, getRouteRules } from '#imports'
 
 let secretKey: ReturnType<typeof importEncryptSecret> | undefined
-export const useSecretKey = (options: ModuleOptions & { generatedEncryptSecret?: string }) =>
+export const useSecretKey = (options: ModuleRuntimeConfig) =>
   secretKey ??= resolveEncryptSecret(options).then(encryptSecret => importEncryptSecret(encryptSecret, options.encryptAlgorithm))
 
 const APP_SECRET_MIN_LENGTH = 32
 
 // a key derived from Nuxt's `appSecret` (Nuxt 4.6+) stays the same across builds and instances, unlike the generated one
-async function resolveEncryptSecret(options: ModuleOptions & { generatedEncryptSecret?: string }) {
+async function resolveEncryptSecret(options: ModuleRuntimeConfig) {
   if (options.encryptSecret) return options.encryptSecret
 
   const { appSecret } = useRuntimeConfig() as { appSecret?: unknown }

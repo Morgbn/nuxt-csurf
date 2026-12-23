@@ -1,7 +1,7 @@
 import { randomEncryptSecret } from 'uncsrf'
 import { defineNuxtModule, createResolver, addServerHandler, addServerPlugin, addImports, addPlugin } from '@nuxt/kit'
 import { defuReplaceArray } from './runtime/utils'
-import type { ModuleOptions } from './types'
+import type { ModuleOptions, ModuleRuntimeConfig } from './types'
 
 export * from './types'
 
@@ -64,7 +64,7 @@ export default defineNuxtModule<ModuleOptions>({
 
 declare module '@nuxt/schema' {
   interface RuntimeConfig {
-    csurf: ModuleOptions & { generatedEncryptSecret?: string }
+    csurf: ModuleRuntimeConfig
   }
   interface PublicRuntimeConfig {
     csurf: Pick<ModuleOptions, 'headerName'>
